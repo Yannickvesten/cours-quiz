@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Cours Quiz</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🎓%3C/text%3E%3C/svg%3E">
+<meta name="claude:search" content="Application de révision pour collégiens, lycéens et étudiants : planning des cours de la semaine, on filme chaque leçon, la voix est transcrite et un QCM façon jeu est généré (points, combo, niveaux, chrono). Mode survie à 5 vies (une vie revient après 1 heure) et rappels des cours du jour. Ressemble à Kahoot ou Quizlet avec un emploi du temps.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#4f46e5">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f5f1;--card:#fff;--tx:#1d1d1f;--mu:#6b6b70;--ac:#4f46e5;--ok:#15803d;--ko:#b91c1c;--bd:#e3e1da}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17171a;--card:#232328;--tx:#f2f2f4;--mu:#a0a0a8;--ac:#818cf8;--ok:#4ade80;--ko:#f87171;--bd:#34343b}}
+:root[data-theme="dark"]{--bg:#17171a;--card:#232328;--tx:#f2f2f4;--mu:#a0a0a8;--ac:#818cf8;--ok:#4ade80;--ko:#f87171;--bd:#34343b}
+html{color-scheme:light dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 2px}
+.sub{color:var(--mu);margin:0 0 14px;font-size:14px}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tabs button{flex:1;padding:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font:inherit;font-size:14px}
+.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+video{width:100%;border-radius:10px;background:#000;aspect-ratio:4/3;object-fit:cover}
+button.b{padding:12px 16px;border:0;border-radius:10px;background:var(--ac);color:#fff;font:inherit;font-weight:600;width:100%;margin-top:8px}
+button.b.alt{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+button.b.rec{background:var(--ko)}
+button.s{padding:8px 12px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;font-size:14px}
+button.s.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+button:disabled{opacity:.5}
+textarea,input,select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;font-size:15px}
+textarea{min-height:130px;resize:vertical}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:10px;font-size:14px}
+.row select{width:auto}
+.msg{color:var(--mu);font-size:13px;margin:6px 0 0}
+h2{font-size:14px;margin:14px 0 6px;color:var(--mu);text-transform:uppercase;letter-spacing:.04em}
+.it{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--bd)}
+.it:first-child{border-top:0}
+.it .nm{flex:1 1 100%;font-weight:600}
+.it .mt{flex:1 1 100%;color:var(--mu);font-size:13px;margin-top:-6px}
+.tag{font-size:11px;background:var(--ac);color:#fff;border-radius:6px;padding:1px 6px;margin-left:6px}
+.hud{display:flex;justify-content:space-between;color:var(--mu);font-size:14px;margin-bottom:8px}
+.bar{height:6px;background:var(--bd);border-radius:3px;overflow:hidden;margin-bottom:12px}
+.bar i{display:block;height:100%;background:var(--ac);width:0;transition:width .3s}
+#tb i{transition:none;background:var(--ok)}
+.q{font-size:19px;font-weight:600;margin:0 0 12px}
+.ch{display:block;width:100%;text-align:left;padding:12px;margin-bottom:8px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
+.ch.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,transparent)}
+.ch.ko{border-color:var(--ko);background:color-mix(in srgb,var(--ko) 18%,transparent)}
+.ex{margin:8px 0 0;font-size:14px;color:var(--mu)}
+.big{font-size:44px;font-weight:700;text-align:center;margin:8px 0}
+.hide{display:none}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#fff;margin-right:6px;animation:p 1s infinite}
+@keyframes p{50%{opacity:.25}}
+.rem{background:#4f46e5;color:#fff;border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:14px}
+.rem div{margin-top:6px}
+.rem button{margin-top:6px;margin-right:6px;padding:6px 10px;border:0;border-radius:8px;background:#fff;color:#4f46e5;font:inherit;font-size:13px;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>🎓 Cours Quiz</h1>
+<p class="sub">Collégiens, lycéens, étudiants : ton planning, tes leçons filmées, tes QCM en jeu.</p>
+<div id="rem"></div>
+<div class="tabs"><button id="t1" class="on">Planning</button><button id="t2">Filmer</button><button id="t3">Jouer</button></div>
+
+<section id="v1">
+<div class="card">
+<strong>Ajouter un cours au planning</strong>
+<input id="pn" list="sg" placeholder="Nom du cours (ex. Mathématiques)" maxlength="60" style="margin-top:8px">
+<datalist id="sg"><option value="Mathématiques"><option value="Français"><option value="Histoire-Géographie"><option value="SVT"><option value="Physique-Chimie"><option value="Anglais"><option value="Philosophie"><option value="Économie"><option value="Informatique"></datalist>
+<div class="g"><select id="pd"></select><input id="ph" type="time"></div>
+<select id="pl"><option>Collège</option><option selected>Lycée</option><option>Études supérieures</option></select>
+<button class="b" id="pa">Ajouter au planning</button>
+</div>
+<div id="plan"></div>
+</section>
+
+<section id="v2" class="hide">
+<div class="card">
+<select id="fc"></select>
+<div id="nw" class="hide">
+<input id="fn" placeholder="Nom du nouveau cours" maxlength="60" style="margin-top:8px">
+<select id="fl" style="margin-top:8px"><option>Collège</option><option selected>Lycée</option><option>Études supérieures</option></select>
+</div>
+<p class="msg" id="fhint"></p>
+</div>
+<div class="card">
+<video id="cam" playsinline muted></video>
+<button class="b" id="rec">Démarrer la caméra et l’enregistrement</button>
+<button class="b alt" id="flip">🔄 Caméra : arrière (toucher pour changer)</button>
+<p class="msg" id="camMsg">La voix est transcrite en direct. Tu peux aussi écrire ou coller tes notes.</p>
+</div>
+<div class="card">
+<input id="ttl" placeholder="Titre de la leçon (ex. Les fonctions affines)" maxlength="80">
+<textarea id="txt" placeholder="Notes de la leçon : ta voix filmée est transcrite ici pour t’aider à écrire tes questions." style="margin-top:8px"></textarea>
+<div class="g" style="margin-top:12px"><button class="s" id="shot">📸 Photo de la leçon</button><button class="s" id="pick">🖼️ Choisir une photo</button></div>
+<input type="file" id="fcam" accept="image/*" capture="environment" class="hide">
+<input type="file" id="fgal" accept="image/*" multiple class="hide">
+<div id="th" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+<div class="row"><span>Nombre de questions</span><select id="nbq"><option>5</option><option selected>8</option><option>12</option></select></div>
+<button class="b" id="auto">✨ Créer les questions automatiquement</button>
+<p class="msg" id="autoMsg">Prends une photo du tableau ou du cahier (jusqu’à 3), puis laisse l’IA écrire les questions. Tu pourras les relire.</p>
+<h2 style="margin-top:14px">Questions de la leçon (tu peux en ajouter)</h2>
+<div id="ql"></div>
+<input id="nq" placeholder="Question" maxlength="200" style="margin-top:8px">
+<input id="na" placeholder="Bonne réponse" maxlength="120" style="margin-top:8px">
+<input id="nb1" placeholder="Mauvaise réponse 1" maxlength="120" style="margin-top:8px">
+<input id="nb2" placeholder="Mauvaise réponse 2 (facultatif)" maxlength="120" style="margin-top:8px">
+<input id="nb3" placeholder="Mauvaise réponse 3 (facultatif)" maxlength="120" style="margin-top:8px">
+<input id="ne" placeholder="Explication (facultatif)" maxlength="250" style="margin-top:8px">
+<button class="b alt" id="addq">Ajouter la question</button>
+<button class="b" id="gen">Enregistrer la leçon</button>
+<p class="msg" id="genMsg"></p>
+</div>
+</section>
+
+<section id="v3" class="hide">
+<div class="card" id="pay">
+<strong>Vies illimitées</strong>
+<p class="msg" id="pm"></p>
+<button class="b" id="pb"></button>
+<div id="pf" class="hide">
+<p class="msg" id="pi"></p>
+<input id="pnm" placeholder="Ton nom" maxlength="80" style="margin-top:8px">
+<input id="pph" placeholder="Ton numéro Orange Money ou MTN" inputmode="tel" maxlength="16" style="margin-top:8px">
+<select id="pop" style="margin-top:8px"><option value="orange">Orange Money</option><option value="mtn">MTN Money</option></select>
+<input id="prf" placeholder="Référence de la transaction (SMS)" maxlength="40" style="margin-top:8px">
+<p class="msg">Si tu as moins de 18 ans, demande l’accord d’un parent avant de payer.</p>
+<button class="b" id="ps">Envoyer ma demande</button>
+<p id="pe2" style="color:var(--ko);font-size:13px"></p>
+</div></div>
+<div class="card" id="lv"></div>
+<div class="card"><div class="row" style="margin-top:0"><span>Temps par question (chrono)</span>
+<select id="sec"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="30">30 s</option><option value="45">45 s</option></select></div></div>
+<div id="list"></div>
+</section>
+
+<section id="v4" class="hide">
+<div class="card" id="play">
+<div class="hud"><span id="no"></span><span id="sc"></span></div>
+<div class="bar" id="tb"><i id="tf"></i></div>
+<div class="bar"><i id="pg"></i></div>
+<p class="q" id="qq"></p>
+<div id="chs"></div>
+<p class="ex" id="exp"></p>
+<button class="b hide" id="nx">Suivante</button>
+<button class="b alt" id="quit">Quitter</button>
+</div>
+<div class="card hide" id="end">
+<div class="big" id="fin"></div>
+<p class="msg" id="finMsg" style="text-align:center"></p>
+<button class="b" id="again">Rejouer</button>
+<button class="b alt" id="wrong">Revoir mes erreurs</button>
+<button class="b alt" id="back">Retour</button>
+</div>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var DAYS=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"],ORDER=[1,2,3,4,5,6,0,-1];
+var pd=$("pd");[["-1","Jour (facultatif)"]].concat(ORDER.slice(0,7).map(function(d){return [String(d),DAYS[d]]})).forEach(function(x){var o=document.createElement("option");o.value=x[0];o.textContent=x[1];pd.appendChild(o)});
+
+var courses=[];
+try{
+  var raw=JSON.parse(localStorage.getItem("cq-v3")||"null");
+  if(raw)courses=raw;
+  else{var old=JSON.parse(localStorage.getItem("cq-courses")||"[]");
+    old.forEach(function(o){var c=courses.filter(function(x){return x.name===o.subject})[0];
+      if(!c){c={id:o.id,name:o.subject,level:o.level,day:-1,time:"",xp:0,lessons:[]};courses.push(c)}
+      c.lessons.push({id:o.id+1,title:o.title,date:o.date,quiz:o.quiz,best:o.best||0})})}
+}catch(e){}
+function save(){try{localStorage.setItem("cq-v3",JSON.stringify(courses))}catch(e){}}
+function cget(id){return courses.filter(function(c){return String(c.id)===String(id)})[0]}
+var LV={n:5,lock:0};
+try{var lv0=JSON.parse(localStorage.getItem("cq-lives")||"null");if(lv0)LV=lv0}catch(e){}
+function lvSave(){try{localStorage.setItem("cq-lives",JSON.stringify(LV))}catch(e){}}
+function lvTick(){if(LV.n<=0&&LV.lock&&Date.now()>=LV.lock){LV.n=1;LV.lock=0;lvSave()}}
+function hearts(n){return "❤️".repeat(n)+"🖤".repeat(5-n)}
+function lvRender(){premTick();lvTick();var e=$("lv");if(PREM.ok){e.textContent="♾️ Vies illimitées en mode survie";return}if(LV.n>0)e.textContent="Mode survie · vies : "+hearts(LV.n)+" · chaque erreur coûte une vie";else{var s=Math.max(0,Math.ceil((LV.lock-Date.now())/1000));e.textContent="💔 Plus de vie. Une vie revient dans "+Math.floor(s/60)+":"+("0"+s%60).slice(-2)+"."}}
+
+var surv=false,quiz=[],cur=0,pts=0,good=0,streak=0,best=0,wrongs=[],locked=false,chrono=false,gc=null,gl=null,tmr=null,tLeft=0,tMax=20;
+var stream=null,mr=null,chunks=[],sr=null,recording=false;
+
+function view(n){
+  for(var i=1;i<=4;i++)$("v"+i).classList.toggle("hide",i!==n);
+  for(i=1;i<=3;i++)$("t"+i).classList.toggle("on",i===n||(n===4&&i===3));
+  if(n===1)renderPlan();if(n===2)fillSel();if(n===3)renderList();
+}
+$("t1").onclick=function(){view(1)};$("t2").onclick=function(){view(2)};$("t3").onclick=function(){view(3)};
+
+/* ---- Planning ---- */
+function two(el,fn){el.onclick=function(){if(el.dataset.s){fn()}else{el.dataset.s=1;el.textContent="Sûr ?"}}}
+$("pa").onclick=function(){
+  var n=$("pn").value.trim();if(!n)return;
+  courses.push({id:Date.now(),name:n,level:$("pl").value,day:parseInt($("pd").value,10),time:$("ph").value,xp:0,lessons:[]});
+  save();$("pn").value="";$("ph").value="";renderPlan();
+};
+function renderPlan(){
+  var P=$("plan");P.innerHTML="";
+  if(!courses.length){var e=document.createElement("div");e.className="card";e.textContent="Ton planning est vide. Ajoute un cours ci-dessus.";P.appendChild(e);return}
+  var today=new Date().getDay();
+  ORDER.forEach(function(d){
+    var cs=courses.filter(function(c){return c.day===d}).sort(function(a,b){return (a.time||"99").localeCompare(b.time||"99")});if(!cs.length)return;
+    var h=document.createElement("h2");h.textContent=d<0?"Sans jour fixe":DAYS[d];
+    if(d===today){var t=document.createElement("span");t.className="tag";t.textContent="Aujourd’hui";h.appendChild(t)}
+    P.appendChild(h);var card=document.createElement("div");card.className="card";
+    cs.forEach(function(c){
+      var it=document.createElement("div");it.className="it";
+      var nm=document.createElement("div");nm.className="nm";nm.textContent=(c.time?c.time+" · ":"")+c.name;
+      var mt=document.createElement("div");mt.className="mt";mt.textContent=c.level+" · "+c.lessons.length+" leçon"+(c.lessons.length>1?"s":"")+" · niveau "+(Math.floor(c.xp/200)+1);
+      var f=document.createElement("button");f.className="s p";f.textContent="Filmer";f.onclick=function(){view(2);$("fc").value=c.id;fsync()};
+      var j=document.createElement("button");j.className="s";j.textContent="Jouer";j.onclick=function(){view(3)};
+      var x=document.createElement("button");x.className="s";x.textContent="Supprimer";
+      two(x,function(){courses=courses.filter(function(k){return k.id!==c.id});save();renderPlan()});
+      it.append(nm,mt,f,j,x);card.appendChild(it);
+    });P.appendChild(card);
+  });
+}
+
+/* ---- Filmer ---- */
+function fillSel(){
+  var s=$("fc"),prev=s.value;s.innerHTML="";
+  courses.forEach(function(c){var o=document.createElement("option");o.value=c.id;o.textContent=c.name;s.appendChild(o)});
+  var o=document.createElement("option");o.value="new";o.textContent="➕ Nouveau cours…";s.appendChild(o);
+  var today=new Date().getDay(),pick=null;
+  if(prev&&cget(prev)||prev==="new")pick=prev;
+  else{var t=courses.filter(function(c){return c.day===today}).sort(function(a,b){return (a.time||"99").localeCompare(b.time||"99")})[0];pick=t?t.id:(courses[0]?courses[0].id:"new")}
+  s.value=pick;fsync();
+}
+function fsync(){
+  var v=$("fc").value;$("nw").classList.toggle("hide",v!=="new");
+  var c=cget(v);$("fhint").textContent=c?(c.day===new Date().getDay()?"Cours prévu aujourd’hui"+(c.time?" à "+c.time:"")+". ":"")+c.lessons.length+" leçon(s) déjà enregistrée(s).":"Donne le nom du cours : il sera ajouté à ton planning.";
+}
+$("fc").onchange=fsync;
+
+function startSR(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){$("camMsg").textContent="Transcription vocale indisponible ici : écris ou colle tes notes.";return}
+  sr=new SR();sr.lang="fr-FR";sr.continuous=true;sr.interimResults=false;
+  sr.onresult=function(e){for(var i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal){var t=$("txt");t.value+=((t.value&&!/\s$/.test(t.value))?" ":"")+e.results[i][0].transcript.trim()}}};
+  sr.onend=function(){if(recording){try{sr.start()}catch(x){}}};sr.onerror=function(){};
+  try{sr.start()}catch(x){}
+}
+var camFace="environment";
+async function startRec(){
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:camFace}},audio:true})}
+  catch(e){$("camMsg").textContent="Caméra ou micro indisponible dans cette page. Écris ou colle ta leçon dans la zone de texte.";return}
+  var v=$("cam");v.srcObject=stream;v.muted=true;v.controls=false;v.play();chunks=[];
+  try{mr=new MediaRecorder(stream);mr.ondataavailable=function(e){if(e.data.size)chunks.push(e.data)};
+    mr.onstop=function(){var b=new Blob(chunks,{type:mr.mimeType||"video/webm"});v.srcObject=null;v.src=URL.createObjectURL(b);v.muted=false;v.controls=true};mr.start()}catch(e){}
+  recording=true;startSR();
+  $("rec").className="b rec";$("rec").textContent="";
+  var d=document.createElement("span");d.className="dot";$("rec").appendChild(d);
+  $("rec").appendChild(document.createTextNode("Arrêter l’enregistrement"));
+  $("camMsg").textContent="Enregistrement en cours… fais ta leçon à voix haute.";
+}
+function stopRec(){
+  recording=false;try{if(sr)sr.stop()}catch(e){}
+  try{if(mr&&mr.state!=="inactive")mr.stop()}catch(e){}
+  if(stream)stream.getTracks().forEach(function(t){t.stop()});
+  $("rec").className="b";$("rec").textContent="Refaire un enregistrement";
+  $("camMsg").textContent="Terminé. Relis la transcription, puis crée le QCM.";
+}
+$("rec").onclick=function(){recording?stopRec():startRec()};
+$("flip").onclick=function(){if(recording){$("camMsg").textContent="Arrête l’enregistrement avant de changer de caméra.";return}camFace=camFace==="environment"?"user":"environment";$("flip").textContent="🔄 Caméra : "+(camFace==="environment"?"arrière":"avant")+" (toucher pour changer)"};
+
+var draft=[];
+function drawDraft(){var L=$("ql");L.innerHTML="";draft.forEach(function(q,i){var d=document.createElement("div");d.className="it";var nm=document.createElement("div");nm.className="nm";nm.textContent=(i+1)+". "+q.q;var x=document.createElement("button");x.className="s";x.textContent="Retirer";x.onclick=function(){draft.splice(i,1);drawDraft()};d.append(nm,x);L.appendChild(d)})}
+var photos=[];
+function drawThumbs(){var T=$("th");T.innerHTML="";photos.forEach(function(d,i){var im=document.createElement("img");im.src="data:image/jpeg;base64,"+d;im.style.cssText="width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--bd)";im.title="Retirer";im.onclick=function(){photos.splice(i,1);drawThumbs()};T.appendChild(im)})}
+function addPhoto(src,w,h){
+  if(photos.length>=3){$("autoMsg").textContent="3 photos maximum.";return}
+  var k=Math.min(1,1280/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.round(w*k);c.height=Math.round(h*k);
+  c.getContext("2d").drawImage(src,0,0,c.width,c.height);
+  var q=.7,d=c.toDataURL("image/jpeg",q);while(d.length>1900000&&q>.35){q-=.1;d=c.toDataURL("image/jpeg",q)}
+  photos.push(d.split(",")[1]);drawThumbs();$("autoMsg").textContent="";
+}
+function fromFiles(fl){Array.prototype.forEach.call(fl,function(f){var im=new Image();im.onload=function(){addPhoto(im,im.naturalWidth,im.naturalHeight);URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f)})}
+$("shot").onclick=function(){var v=$("cam");if(v.videoWidth>0){addPhoto(v,v.videoWidth,v.videoHeight)}else{$("fcam").click()}};
+$("pick").onclick=function(){$("fgal").click()};
+$("fcam").onchange=function(){fromFiles(this.files);this.value=""};
+$("fgal").onchange=function(){fromFiles(this.files);this.value=""};
+function devId(){try{var d=localStorage.getItem("cq-dev");if(!d){d=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2));localStorage.setItem("cq-dev",d)}return d}catch(e){return "anon-"+Math.random().toString(36).slice(2,12)}}
+$("auto").onclick=async function(){
+  var v=$("fc").value,c=cget(v),notes=$("txt").value.trim();
+  if(v==="new"&&!$("fn").value.trim()){$("autoMsg").textContent="Donne d’abord le nom du cours.";return}
+  if(!photos.length&&notes.length<80){$("autoMsg").textContent="Prends au moins une photo de la leçon.";return}
+  $("auto").disabled=true;$("autoMsg").textContent="L’IA lit ta leçon et écrit les questions…";
+  try{
+    var r=await fetch(SB_URL+"/functions/v1/hyper-task",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY},
+      body:JSON.stringify({images:photos,notes:notes,subject:c?c.name:$("fn").value.trim(),level:c?c.level:$("fl").value,count:parseInt($("nbq").value,10),device:devId()})});
+    var d=await r.json().catch(function(){return {}});
+    if(r.status===429){$("autoMsg").textContent=d.reason==="global"?"Le service est saturé aujourd’hui, réessaie demain ou écris tes questions toi-même.":"Tu as utilisé tes générations gratuites du jour. Reviens demain ou écris tes questions toi-même.";return}
+    if(!r.ok||!d.questions||!d.questions.length)throw new Error("x");
+    d.questions.forEach(function(q){draft.push(q)});drawDraft();photos=[];drawThumbs();
+    $("autoMsg").textContent=d.questions.length+" questions ajoutées. Relis-les, retire celles qui sont fausses, puis enregistre la leçon.";
+  }catch(e){$("autoMsg").textContent="La création automatique a échoué. Réessaie, ou écris tes questions toi-même."}
+  finally{$("auto").disabled=false}
+};
+$("addq").onclick=function(){
+  var q=$("nq").value.trim(),a=$("na").value.trim(),w=[$("nb1").value.trim(),$("nb2").value.trim(),$("nb3").value.trim()].filter(Boolean);
+  if(!q||!a||!w.length){$("genMsg").textContent="Écris la question, la bonne réponse et au moins une mauvaise réponse.";return}
+  var ch=[a].concat(w).map(function(t,i){return {t:t,ok:i===0}}).sort(function(){return Math.random()-.5});
+  draft.push({q:q,choices:ch.map(function(c){return c.t}),answer:ch.findIndex(function(c){return c.ok}),explain:$("ne").value.trim()});
+  ["nq","na","nb1","nb2","nb3","ne"].forEach(function(i){$(i).value=""});$("genMsg").textContent="";drawDraft();
+};
+$("gen").onclick=function(){
+  var v=$("fc").value,c=cget(v);
+  if(v==="new"&&!$("fn").value.trim()){$("genMsg").textContent="Donne d’abord le nom du cours.";return}
+  if(!draft.length){$("genMsg").textContent="Ajoute au moins une question.";return}
+  if(!c){c={id:Date.now(),name:$("fn").value.trim(),level:$("fl").value,day:-1,time:"",xp:0,lessons:[]};courses.push(c)}
+  c.lessons.push({id:Date.now()+1,title:$("ttl").value.trim()||"Leçon "+(c.lessons.length+1),date:new Date().toLocaleDateString("fr-FR"),quiz:draft.slice(),notes:$("txt").value.trim(),best:0});
+  save();draft=[];drawDraft();$("genMsg").textContent="";$("txt").value="";$("ttl").value="";$("fn").value="";view(3);
+};
+
+/* ---- Liste des QCM ---- */
+function renderList(){lvRender();
+  var L=$("list");L.innerHTML="";var any=false;
+  courses.forEach(function(c){
+    if(!c.lessons.length)return;any=true;
+    var h=document.createElement("h2");h.textContent=c.name+" · niveau "+(Math.floor(c.xp/200)+1)+" · "+c.xp+" XP";L.appendChild(h);
+    var card=document.createElement("div");card.className="card";
+    function row(title,meta,qz,l){
+      var it=document.createElement("div");it.className="it";
+      var nm=document.createElement("div");nm.className="nm";nm.textContent=title;
+      var mt=document.createElement("div");mt.className="mt";mt.textContent=meta;
+      var p=document.createElement("button");p.className="s p";p.textContent="Jouer";p.onclick=function(){start(c,l,false,qz)};
+      var ch=document.createElement("button");ch.className="s";ch.textContent="⏱ Chrono";ch.onclick=function(){start(c,l,true,qz)};var sv=document.createElement("button");sv.className="s";sv.textContent="❤️ Survie";sv.onclick=function(){checkPrem().then(function(){start(c,l,false,qz,true)})};
+      it.append(nm,mt,p,ch,sv);
+      if(l){var d=document.createElement("button");d.className="s";d.textContent="Supprimer";two(d,function(){c.lessons=c.lessons.filter(function(x){return x!==l});save();renderList()});it.appendChild(d)}
+      card.appendChild(it);
+    }
+    if(c.lessons.length>1){var all=[];c.lessons.forEach(function(l){all=all.concat(l.quiz)});all.sort(function(){return Math.random()-.5});row("Tout le cours (mélange)",Math.min(all.length,10)+" questions tirées de "+c.lessons.length+" leçons",all.slice(0,10),null)}
+    c.lessons.forEach(function(l){row(l.title,l.quiz.length+" questions · "+l.date+(l.best?" · record "+l.best+" pts":""),l.quiz,l)});
+    L.appendChild(card);
+  });
+  if(!any){var e=document.createElement("div");e.className="card";e.textContent="Aucun QCM pour l’instant. Va dans « Filmer » pour enregistrer une leçon.";L.appendChild(e)}
+}
+
+/* ---- Jeu ---- */
+function start(c,l,chr,qz,sv){lvTick();premTick();if(sv&&!PREM.ok&&LV.n<=0){view(3);return}surv=!!sv;
+  gc=c;gl=l;chrono=chr;tMax=parseInt($("sec").value,10);
+  quiz=qz.slice();cur=0;pts=0;good=0;streak=0;best=0;wrongs=[];
+  view(4);$("end").classList.add("hide");$("play").classList.remove("hide");
+  $("tb").classList.toggle("hide",!chrono);show();
+}
+function show(){
+  locked=false;var q=quiz[cur];
+  $("no").textContent="Question "+(cur+1)+" / "+quiz.length;hud();
+  $("pg").style.width=(cur/quiz.length*100)+"%";
+  $("qq").textContent=q.q;$("exp").textContent="";$("nx").classList.add("hide");
+  var box=$("chs");box.innerHTML="";
+  q.choices.forEach(function(c,i){var b=document.createElement("button");b.className="ch";b.textContent=c;b.onclick=function(){pick(i)};box.appendChild(b)});
+  if(chrono)runTimer();
+}
+function mult(){return Math.min(3,1+Math.floor(streak/3))}
+function hud(){$("sc").textContent=(surv?(PREM.ok?"♾️ ":hearts(LV.n)+" "):"")+pts+" pts"+(streak>=3?" · combo ×"+mult():streak>1?" · série "+streak:"")}
+function runTimer(){
+  clearInterval(tmr);tLeft=tMax;$("tf").style.width="100%";
+  tmr=setInterval(function(){
+    tLeft-=0.1;$("tf").style.width=Math.max(0,tLeft/tMax*100)+"%";
+    $("tf").style.background=tLeft<tMax*.25?"var(--ko)":"var(--ok)";
+    if(tLeft<=0)pick(-1);
+  },100);
+}
+function pick(i){
+  if(locked)return;locked=true;clearInterval(tmr);
+  var q=quiz[cur],all=$("chs").children;
+  if(i===q.answer){good++;pts+=(10+(chrono?Math.round(tLeft/tMax*10):0))*mult();streak++;best=Math.max(best,streak);all[i].classList.add("ok")}
+  else{streak=0;if(surv&&!PREM.ok){LV.n=Math.max(0,LV.n-1);if(LV.n===0)LV.lock=Date.now()+3600000;lvSave()}if(i>=0)all[i].classList.add("ko");all[q.answer].classList.add("ok");wrongs.push(q);if(i<0)$("exp").textContent="Temps écoulé. "}
+  $("exp").textContent+=q.explain||"";hud();
+  $("nx").textContent=(cur===quiz.length-1||(surv&&!PREM.ok&&LV.n<=0))?"Voir le résultat":"Suivante";$("nx").classList.remove("hide");
+}
+$("nx").onclick=function(){
+  cur++;if(cur<quiz.length&&!(surv&&!PREM.ok&&LV.n<=0)){show();return}
+  $("play").classList.add("hide");$("end").classList.remove("hide");
+  var p=Math.round(good/quiz.length*100),lv0=Math.floor(gc.xp/200)+1;
+  gc.xp+=pts;var lv=Math.floor(gc.xp/200)+1,rec="";
+  if(gl&&pts>(gl.best||0)){gl.best=pts;rec=" Nouveau record !"}
+  save();
+  $("fin").textContent=good+" / "+quiz.length;
+  $("finMsg").textContent=(p>=80?"Excellent !":p>=50?"Pas mal, continue !":"Relis ta leçon et réessaie.")+" +"+pts+" XP · meilleure série "+best+"."+rec+(lv>lv0?" Niveau "+lv+" atteint en "+gc.name+" !":"")+(surv&&!PREM.ok&&LV.n<=0?" 💔 Plus de vie : une vie revient dans 1 h.":"");
+  $("wrong").classList.toggle("hide",!wrongs.length);
+};
+$("quit").onclick=function(){clearInterval(tmr);view(3)};
+$("back").onclick=function(){view(3)};
+$("again").onclick=function(){start(gc,gl,chrono,quiz.slice().sort(function(){return Math.random()-.5}),surv)};
+$("wrong").onclick=function(){start(gc,gl,chrono,wrongs.slice(),surv)};
+var SB_URL="https://fhlrlehhgcylmqkfilli.supabase.co",SB_KEY="sb_publishable_Hrm6HlopIp0FW6yR8fHkKw_FKtbINZx";
+var PAY_ORANGE="691427453",PAY_MTN="682281163";
+var sbc=null;try{sbc=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){}
+var PREM={ok:false,status:"",until:0,skew:0};
+function ptoken(){try{return localStorage.getItem("cq-ptoken")}catch(e){return null}}
+function premTick(){PREM.ok=PREM.status==="approved"&&Date.now()+PREM.skew<PREM.until}
+async function checkPrem(){
+  var t=ptoken();if(!t||!sbc)return;
+  try{var r=await sbc.rpc("payment_status",{p_token:t}),d=r.data&&r.data[0];
+    if(d){PREM.status=d.status;PREM.until=d.unlimited_until?Date.parse(d.unlimited_until):0;PREM.skew=Date.parse(d.server_now)-Date.now()}}catch(e){}
+  payRender();
+}
+function payRender(){
+  premTick();var m=$("pm"),b=$("pb");b.classList.remove("hide");
+  if(PREM.ok){m.textContent="♾️ Vies illimitées jusqu’au "+new Date(PREM.until).toLocaleString("fr-FR")+".";b.classList.add("hide");$("pf").classList.add("hide");return}
+  $("pi").textContent="1. Envoie 500 F par Orange Money au "+PAY_ORANGE+" ou par MTN Money au "+PAY_MTN+". 2. Remplis ce formulaire avec la référence reçue par SMS. 3. Après vérification, tes vies illimitées s’activent ici.";
+  if(ptoken()&&PREM.status==="pending"){m.textContent="Demande envoyée : en attente de validation.";b.textContent="Vérifier maintenant";b.dataset.m="chk";return}
+  m.textContent=PREM.status==="rejected"?"Ta dernière demande a été rejetée. Vérifie ta référence de transaction.":PREM.status==="approved"?"Ta semaine de vies illimitées est terminée.":"Vies illimitées pendant 1 semaine : 500 F par Orange Money ou MTN Money.";
+  b.textContent="♾️ Prendre les vies illimitées (500 F)";b.dataset.m="new";
+}
+$("pb").onclick=function(){if(this.dataset.m==="chk"){checkPrem()}else{$("pf").classList.toggle("hide")}};
+$("ps").onclick=async function(){
+  var n=$("pnm").value.trim(),p=$("pph").value.trim(),rf=$("prf").value.trim();
+  if(n.length<2||!/^[0-9+ ]{8,16}$/.test(p)||rf.length<4){$("pe2").textContent="Vérifie ton nom, ton numéro (8 à 16 chiffres) et la référence (4 caractères minimum).";return}
+  if(!sbc){$("pe2").textContent="Connexion au serveur impossible.";return}
+  $("ps").disabled=true;
+  var r=await sbc.rpc("submit_payment",{p_name:n,p_phone:p,p_operator:$("pop").value,p_ref:rf});
+  $("ps").disabled=false;
+  if(r.error){var e=r.error.message||"";$("pe2").textContent=/duplicate|unique/i.test(e)?"Cette référence a déjà été utilisée.":/trop_de_demandes/.test(e)?"Trop de demandes en attente pour ce numéro. Attends la validation.":"Envoi impossible, réessaie.";return}
+  try{localStorage.setItem("cq-ptoken",r.data)}catch(x){}
+  $("pe2").textContent="";$("pf").classList.add("hide");PREM.status="pending";payRender();
+};
+var notified={},remKey="";
+function fmt(m){return m>=60?Math.floor(m/60)+" h "+("0"+m%60).slice(-2):m+" min"}
+function notify(t,b){try{if("Notification" in window&&Notification.permission==="granted")new Notification(t,{body:b})}catch(e){}}
+function remCheck(){
+  var now=new Date(),d=now.getDay(),m=now.getHours()*60+now.getMinutes(),items=[];
+  courses.forEach(function(c){
+    if(c.day!==d||!c.time)return;
+    var p=c.time.split(":"),diff=parseInt(p[0],10)*60+parseInt(p[1],10)-m;
+    if(diff<-60||diff>180)return;
+    items.push({c:c,diff:diff});
+    [10,0].forEach(function(x){var k=c.id+":"+now.toDateString()+":"+x;if(diff===x&&!notified[k]){notified[k]=1;notify("Cours : "+c.name,x?"Dans 10 min : pense à filmer ta leçon.":"C’est l’heure de ton cours !")}});
+  });
+  items.sort(function(a,b){return a.diff-b.diff});
+  var perm=("Notification" in window)?Notification.permission:"x";
+  var k=items.map(function(i){return i.c.id+":"+i.diff}).join("|")+perm;
+  if(k===remKey)return;remKey=k;
+  var b=$("rem");b.innerHTML="";if(!items.length)return;
+  var box=document.createElement("div");box.className="rem";
+  var h=document.createElement("strong");h.textContent="🔔 Rappel : cours du jour";box.appendChild(h);
+  items.forEach(function(i){var r=document.createElement("div");r.textContent=i.c.time+" · "+i.c.name+" — "+(i.diff>0?"dans "+fmt(i.diff):i.diff===0?"maintenant":"commencé il y a "+fmt(-i.diff))+" ";
+    var f=document.createElement("button");f.textContent="Filmer";f.onclick=function(){view(2);$("fc").value=i.c.id;fsync()};r.appendChild(f);box.appendChild(r)});
+  if(perm==="default"){var n=document.createElement("button");n.textContent="Activer les notifications";n.onclick=function(){try{Notification.requestPermission().then(function(){remKey=""})}catch(e){}};box.appendChild(n)}
+  b.appendChild(box);
+}
+setInterval(function(){lvRender();remCheck()},1000);lvRender();remCheck();
+try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")}catch(e){}
+payRender();checkPrem();setInterval(function(){if(ptoken()&&!PREM.ok)checkPrem()},30000);
+view(1);
+})();
+</script>
+</body>
+</html>
